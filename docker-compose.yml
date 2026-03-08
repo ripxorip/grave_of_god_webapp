@@ -1,0 +1,12 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8666:5000"
+    volumes:
+      # Point this to wherever your demos live on the server
+      - /tmp/god_demos:/data/demos
+    environment:
+      - ADMIN_PASSWORD=graveofsandin
+      - SECRET_KEY=dev-local-testing-key
+    restart: unless-stopped

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Grave of God</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #EDE8E0;
+    font-family: 'DM Sans', sans-serif;
+    color: #4A4438;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .login-card {
+    background: #F6F2EB;
+    border: 1px solid #D6CFC4;
+    border-radius: 12px;
+    padding: 40px;
+    width: 100%;
+    max-width: 360px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+  }
+  .login-title {
+    font-weight: 700;
+    font-size: 20px;
+    color: #1C1914;
+    margin-bottom: 6px;
+  }
+  .login-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: #B0A89C;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 28px;
+  }
+  input[type="password"] {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid #D6CFC4;
+    border-radius: 8px;
+    background: #EDE8E0;
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: #1C1914;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input[type="password"]:focus {
+    border-color: #2260B8;
+  }
+  button {
+    width: 100%;
+    margin-top: 16px;
+    padding: 12px;
+    background: linear-gradient(135deg, #2E6CC4, #2260B8);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(34,96,184,0.25);
+    transition: all 0.2s;
+  }
+  button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(34,96,184,0.35);
+  }
+  .flash {
+    background: #B8284018;
+    color: #B82840;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    border: 1px solid #B8284030;
+  }
+  .back-link {
+    display: block;
+    text-align: center;
+    margin-top: 20px;
+    font-size: 12px;
+    color: #B0A89C;
+    text-decoration: none;
+  }
+  .back-link:hover { color: #7A7266; }
+</style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="login-title">Admin Access</div>
+    <div class="login-sub">Grave of God - Demo Vault</div>
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    {% for msg in messages %}
+    <div class="flash">{{ msg }}</div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+    <form method="POST">
+      <input type="password" name="password" placeholder="Password" autofocus>
+      <button type="submit">Enter</button>
+    </form>
+    <a href="/" class="back-link">Back to demos</a>
+  </div>
+</body>
+</html>

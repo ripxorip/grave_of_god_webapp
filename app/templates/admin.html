@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Grave of God</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #EDE8E0;
+    font-family: 'DM Sans', sans-serif;
+    color: #4A4438;
+    min-height: 100vh;
+  }
+  .header {
+    background: rgba(216,210,200,0.96);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid #BEB6AA;
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .header-title {
+    font-weight: 700;
+    font-size: 18px;
+    color: #1C1914;
+  }
+  .header-title span { color: #7A7266; }
+  .header-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: #1A7A52;
+    background: #1A7A5218;
+    border: 1px solid #1A7A5230;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .header-links {
+    display: flex;
+    gap: 8px;
+  }
+  .header-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: #7A7266;
+    text-decoration: none;
+    padding: 6px 14px;
+    border: 1px solid #D6CFC4;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+  .header-links a:hover {
+    background: #EAE6E2;
+    border-color: #C0BAB2;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 28px 20px;
+  }
+  .flash-msg {
+    background: #1A7A5212;
+    color: #1A7A52;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    border: 1px solid #1A7A5225;
+  }
+  .upload-zone {
+    background: #F6F2EB;
+    border: 2px dashed #D6CFC4;
+    border-radius: 12px;
+    padding: 36px;
+    text-align: center;
+    margin-bottom: 28px;
+    transition: all 0.2s;
+  }
+  .upload-zone.dragover {
+    border-color: #2260B8;
+    background: #2260B808;
+  }
+  .upload-zone h3 {
+    font-size: 16px;
+    color: #1C1914;
+    margin-bottom: 6px;
+  }
+  .upload-zone p {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: #B0A89C;
+    margin-bottom: 16px;
+  }
+  .upload-btn-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+  }
+  .file-input-label {
+    display: inline-block;
+    padding: 10px 24px;
+    background: #EAE6E2;
+    border: 1px solid #C0BAB2;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #4A4438;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .file-input-label:hover {
+    background: #E2DED8;
+  }
+  .upload-submit {
+    padding: 10px 28px;
+    background: linear-gradient(135deg, #2E6CC4, #2260B8);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(34,96,184,0.25);
+    transition: all 0.2s;
+  }
+  .upload-submit:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(34,96,184,0.35);
+  }
+  .file-list-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: #7A7266;
+    margin-top: 12px;
+  }
+  #fileInput { display: none; }
+
+  .section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: #B0A89C;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .track-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: #D6CFC4;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+  }
+  .track-row {
+    background: #F6F2EB;
+    display: flex;
+    align-items: center;
+    padding: 14px 18px;
+    gap: 14px;
+  }
+  .track-row:hover {
+    background: #F0EEEA;
+  }
+  .track-row .name {
+    flex: 1;
+    font-weight: 700;
+    font-size: 13px;
+    color: #1C1914;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .track-row .meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: #7A7266;
+    display: flex;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .action-btn {
+    background: transparent;
+    border: 1px solid #D6CFC4;
+    color: #B0A89C;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .action-btn:hover {
+    background: #2260B812;
+    border-color: #2260B8;
+    color: #2260B8;
+  }
+  .action-btn.delete:hover {
+    background: #B8284012;
+    border-color: #B82840;
+    color: #B82840;
+  }
+  .rename-input {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1C1914;
+    background: #EDE8E0;
+    border: 1px solid #2260B8;
+    border-radius: 5px;
+    padding: 4px 8px;
+    width: 100%;
+    outline: none;
+  }
+  .empty {
+    text-align: center;
+    padding: 40px;
+    color: #B0A89C;
+    font-size: 13px;
+  }
+
+  @media (max-width: 600px) {
+    .header { padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
+    .container { padding: 16px 12px; }
+    .upload-zone { padding: 24px 16px; }
+    .track-row { padding: 12px 14px; flex-wrap: wrap; }
+    .track-row .meta { width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-left">
+      <div class="header-title">Grave<span>ofGod</span></div>
+      <div class="header-badge">Admin</div>
+    </div>
+    <div class="header-links">
+      <a href="/">Demos</a>
+      <a href="/admin/logout">Logout</a>
+    </div>
+  </div>
+
+  <div class="container">
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    {% for msg in messages %}
+    <div class="flash-msg">{{ msg }}</div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="/admin/upload" enctype="multipart/form-data" id="uploadForm">
+      <div class="upload-zone" id="dropZone">
+        <h3>Upload Demos</h3>
+        <p>WAV, AIFF, MP3, FLAC, OGG</p>
+        <div class="upload-btn-row">
+          <label class="file-input-label" for="fileInput">Choose Files</label>
+          <input type="file" id="fileInput" name="files" multiple accept=".wav,.aiff,.aif,.mp3,.flac,.ogg">
+          <button type="submit" class="upload-submit">Upload</button>
+        </div>
+        <div class="file-list-label" id="fileListLabel"></div>
+      </div>
+    </form>
+
+    <div class="section-title">{{ tracks|length }} track{{ 's' if tracks|length != 1 else '' }} in vault</div>
+
+    {% if tracks %}
+    <div class="track-list">
+      {% for track in tracks %}
+      <div class="track-row" id="row-{{ loop.index0 }}">
+        <div class="name" id="name-{{ loop.index0 }}">{{ track.filename }}</div>
+        <div class="meta">
+          <span>{{ track.date_str }}</span>
+          <span>{{ track.size_mb }} MB</span>
+        </div>
+        <button class="action-btn" onclick="startRename('{{ loop.index0 }}', '{{ track.filename }}')">Rename</button>
+        <form method="POST" action="/admin/delete/{{ track.filename }}" style="margin:0" onsubmit="return confirm('Delete {{ track.filename }}?')">
+          <button type="submit" class="action-btn delete">Delete</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">No tracks yet. Upload some demos above.</div>
+    {% endif %}
+  </div>
+
+  <script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const fileListLabel = document.getElementById('fileListLabel');
+
+    fileInput.addEventListener('change', () => {
+      const n = fileInput.files.length;
+      fileListLabel.textContent = n ? n + ' file' + (n > 1 ? 's' : '') + ' selected' : '';
+    });
+
+    dropZone.addEventListener('dragover', e => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('dragover');
+    });
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      fileInput.files = e.dataTransfer.files;
+      const n = fileInput.files.length;
+      fileListLabel.textContent = n ? n + ' file' + (n > 1 ? 's' : '') + ' selected' : '';
+    });
+
+    function startRename(idx, oldName) {
+      const nameEl = document.getElementById('name-' + idx);
+      const stem = oldName.replace(/\.mp3$/i, '');
+      nameEl.innerHTML = '<form method="POST" action="/admin/rename/' + encodeURIComponent(oldName) + '" style="display:flex;gap:6px;align-items:center;margin:0;width:100%">' +
+        '<input class="rename-input" type="text" name="new_name" value="' + stem + '" autofocus>' +
+        '<button type="submit" class="action-btn" style="padding:4px 10px">Save</button>' +
+        '<button type="button" class="action-btn" style="padding:4px 10px" onclick="cancelRename(\'' + idx + '\',\'' + oldName + '\')">Cancel</button>' +
+        '</form>';
+      nameEl.querySelector('input').select();
+    }
+
+    function cancelRename(idx, oldName) {
+      const nameEl = document.getElementById('name-' + idx);
+      nameEl.textContent = oldName;
+    }
+  </script>
+</body>
+</html>
