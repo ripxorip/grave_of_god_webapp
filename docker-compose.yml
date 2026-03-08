@@ -5,7 +5,7 @@ services:
       - "8666:5000"
     volumes:
       # Point this to wherever your demos live on the server
-      - /tmp/god_demos:/data/demos
+      - /mnt/nvme_zfsdata/byte_bunker/filebrowser_data/grave_of_god:/data/demos
     environment:
       - ADMIN_PASSWORD=graveofsandin
       - SECRET_KEY=dev-local-testing-key
