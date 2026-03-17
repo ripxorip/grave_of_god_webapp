@@ -239,6 +239,118 @@
     font-size: 13px;
   }
 
+  /* Breadcrumbs */
+  .breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+  }
+
+  .breadcrumb-link {
+    color: #2260B8;
+    text-decoration: none;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: all 0.15s;
+  }
+
+  .breadcrumb-link:hover {
+    background: rgba(34,96,184,0.1);
+  }
+
+  .breadcrumb-sep {
+    color: #B0A89C;
+  }
+
+  .breadcrumb-current {
+    color: #1C1914;
+    font-weight: 600;
+  }
+
+  /* Folder items */
+  .folder-row {
+    background: #F6F2EB;
+    display: flex;
+    align-items: center;
+    padding: 14px 18px;
+    gap: 14px;
+  }
+
+  .folder-row:hover {
+    background: #F0EEEA;
+  }
+
+  .folder-row .folder-link {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    min-width: 0;
+  }
+
+  .folder-row .folder-icon {
+    color: #7A7266;
+    flex-shrink: 0;
+  }
+
+  .folder-row .name {
+    font-weight: 700;
+    font-size: 13px;
+    color: #1C1914;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Create folder form */
+  .create-folder-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    align-items: center;
+  }
+
+  .create-folder-input {
+    flex: 1;
+    max-width: 300px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: #1C1914;
+    background: #F6F2EB;
+    border: 1px solid #D6CFC4;
+    border-radius: 6px;
+    padding: 8px 12px;
+    outline: none;
+    transition: all 0.15s;
+  }
+
+  .create-folder-input:focus {
+    border-color: #2260B8;
+    background: #fff;
+  }
+
+  .create-folder-btn {
+    background: #EAE6E2;
+    border: 1px solid #C0BAB2;
+    color: #4A4438;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .create-folder-btn:hover {
+    background: #E2DED8;
+    border-color: #B0A89C;
+  }
+
   @media (max-width: 600px) {
     .header { padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
     .container { padding: 16px 12px; }
@@ -269,9 +381,24 @@
     {% endif %}
     {% endwith %}
 
+    {% if breadcrumbs %}
+    <div class="breadcrumbs">
+      <a href="/admin" class="breadcrumb-link">Root</a>
+      {% for bc in breadcrumbs %}
+      <span class="breadcrumb-sep">/</span>
+      {% if loop.last %}
+      <span class="breadcrumb-current">{{ bc.name }}</span>
+      {% else %}
+      <a href="/admin/folder/{{ bc.path }}" class="breadcrumb-link">{{ bc.name }}</a>
+      {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+
     <form method="POST" action="/admin/upload" enctype="multipart/form-data" id="uploadForm">
+      <input type="hidden" name="folder" value="{{ current_folder }}">
       <div class="upload-zone" id="dropZone">
-        <h3>Upload Demos</h3>
+        <h3>Upload Demos{% if current_folder %} to {{ current_folder }}{% endif %}</h3>
         <p>WAV, AIFF, MP3, FLAC, OGG</p>
         <div class="upload-btn-row">
           <label class="file-input-label" for="fileInput">Choose Files</label>
@@ -282,7 +409,33 @@
       </div>
     </form>
 
-    <div class="section-title">{{ tracks|length }} track{{ 's' if tracks|length != 1 else '' }} in vault</div>
+    <form method="POST" action="/admin/folder/create" class="create-folder-form">
+      <input type="hidden" name="parent_folder" value="{{ current_folder }}">
+      <input type="text" name="folder_name" placeholder="New folder name..." class="create-folder-input">
+      <button type="submit" class="create-folder-btn">Create Folder</button>
+    </form>
+
+    {% if folders %}
+    <div class="section-title">{{ folders|length }} folder{{ 's' if folders|length != 1 else '' }}</div>
+    <div class="track-list" style="margin-bottom: 20px;">
+      {% for folder in folders %}
+      <div class="folder-row" id="folder-row-{{ loop.index0 }}">
+        <a class="folder-link" href="/admin/folder/{{ folder.path }}">
+          <svg class="folder-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span class="name" id="folder-name-{{ loop.index0 }}">{{ folder.name }}</span>
+        </a>
+        <button class="action-btn" onclick="startFolderRename('{{ loop.index0 }}', '{{ folder.path }}', '{{ folder.name }}')">Rename</button>
+        <form method="POST" action="/admin/folder/delete/{{ folder.path }}" style="margin:0" onsubmit="return confirm('Delete folder {{ folder.name }}? (must be empty)')">
+          <button type="submit" class="action-btn delete">Delete</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="section-title">{{ tracks|length }} track{{ 's' if tracks|length != 1 else '' }}{% if current_folder %} in folder{% else %} in vault{% endif %}</div>
 
     {% if tracks %}
     <div class="track-list">
@@ -293,15 +446,15 @@
           <span>{{ track.date_str }}</span>
           <span>{{ track.size_mb }} MB</span>
         </div>
-        <button class="action-btn" onclick="startRename('{{ loop.index0 }}', '{{ track.filename }}')">Rename</button>
-        <form method="POST" action="/admin/delete/{{ track.filename }}" style="margin:0" onsubmit="return confirm('Delete {{ track.filename }}?')">
+        <button class="action-btn" onclick="startRename('{{ loop.index0 }}', '{{ track.filename }}', '{{ current_folder }}')">Rename</button>
+        <form method="POST" action="/admin/delete/{% if current_folder %}{{ current_folder }}/{% endif %}{{ track.filename }}" style="margin:0" onsubmit="return confirm('Delete {{ track.filename }}?')">
           <button type="submit" class="action-btn delete">Delete</button>
         </form>
       </div>
       {% endfor %}
     </div>
     {% else %}
-    <div class="empty">No tracks yet. Upload some demos above.</div>
+    <div class="empty">No tracks in this {% if current_folder %}folder{% else %}vault{% endif %}. Upload some demos above.</div>
     {% endif %}
   </div>
 
@@ -330,10 +483,11 @@
       fileListLabel.textContent = n ? n + ' file' + (n > 1 ? 's' : '') + ' selected' : '';
     });
 
-    function startRename(idx, oldName) {
+    function startRename(idx, oldName, folder) {
       const nameEl = document.getElementById('name-' + idx);
       const stem = oldName.replace(/\.mp3$/i, '');
-      nameEl.innerHTML = '<form method="POST" action="/admin/rename/' + encodeURIComponent(oldName) + '" style="display:flex;gap:6px;align-items:center;margin:0;width:100%">' +
+      const filePath = folder ? folder + '/' + oldName : oldName;
+      nameEl.innerHTML = '<form method="POST" action="/admin/rename/' + encodeURIComponent(filePath) + '" style="display:flex;gap:6px;align-items:center;margin:0;width:100%">' +
         '<input class="rename-input" type="text" name="new_name" value="' + stem + '" autofocus>' +
         '<button type="submit" class="action-btn" style="padding:4px 10px">Save</button>' +
         '<button type="button" class="action-btn" style="padding:4px 10px" onclick="cancelRename(\'' + idx + '\',\'' + oldName + '\')">Cancel</button>' +
@@ -343,6 +497,21 @@
 
     function cancelRename(idx, oldName) {
       const nameEl = document.getElementById('name-' + idx);
+      nameEl.textContent = oldName;
+    }
+
+    function startFolderRename(idx, folderPath, oldName) {
+      const nameEl = document.getElementById('folder-name-' + idx);
+      nameEl.innerHTML = '<form method="POST" action="/admin/folder/rename/' + encodeURIComponent(folderPath) + '" style="display:flex;gap:6px;align-items:center;margin:0">' +
+        '<input class="rename-input" type="text" name="new_name" value="' + oldName + '" autofocus style="width:200px">' +
+        '<button type="submit" class="action-btn" style="padding:4px 10px">Save</button>' +
+        '<button type="button" class="action-btn" style="padding:4px 10px" onclick="cancelFolderRename(\'' + idx + '\',\'' + oldName + '\')">Cancel</button>' +
+        '</form>';
+      nameEl.querySelector('input').select();
+    }
+
+    function cancelFolderRename(idx, oldName) {
+      const nameEl = document.getElementById('folder-name-' + idx);
       nameEl.textContent = oldName;
     }
   </script>
